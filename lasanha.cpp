@@ -1,12 +1,14 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <map>
+#include <variant>
 
 // Para rodar corretamente:
 // 1. Compile (rode no terminal):
-//      1.1: g++ bernardix.cpp -o a.exe (para windows)
-//      1.2: g++ -std=c++20 bernardix.cpp -o a.out && ./a.out (para linux, estou usando mint, se executar esse, ignore o passo 2)
-// 2. Execute (rode no terminal, somente windows): .\a.exe
+//      1.1: g++ lasanha.cpp -o a.exe (para windows)
+//      1.2: g++ -std=c++20 lasanha.cpp -o a.out && ./a.out (para linux, estou usando mint, se executar esse, ignore o passo 2)
+// 2. Execute (somente windows): .\a.exe
 // Lembre, quando executar o código, de abrir um novo terminal e digitar os códigos acima na ordem, dica: use ctrl + shift + ' (aspas)
 
 int main (int arch, char const *argv [])
@@ -25,17 +27,36 @@ int main (int arch, char const *argv [])
     //}     
 
     std::string linha;
+    std::map<std::string, std::variant<int, std::string>> variaveis;
     
     while (std::getline(a, linha))
     {
 
         if (linha.starts_with("fala "))
             {
-                auto exemplo_fala = linha.find("\"");
-                auto exemplo_fala2 = linha.find("\"", exemplo_fala + 1);
+                auto conteudo_fala = linha.substr(5);
+
+                if (conteudo_fala.starts_with("\""))
+                {
+                    auto exemplo_fala = linha.find("\"");
+                    auto exemplo_fala2 = linha.find("\"", exemplo_fala + 1);
                 
-                std::cout << linha.substr(exemplo_fala + 1,exemplo_fala2 - exemplo_fala - 1) << std::endl;
-                
+                    std::cout << linha.substr(exemplo_fala + 1,exemplo_fala2 - exemplo_fala - 1) << std::endl;
+                }
+                else
+                {
+                    if (variaveis.contains(conteudo_fala))
+                    {
+                        if (std::holds_alternative<int>(variaveis[conteudo_fala]))
+                        {
+                            std::cout << std::get<int>(variaveis[conteudo_fala]) << std::endl;
+                        }
+                        else
+                        {
+                            std::cout << std::get<std::string>(variaveis[conteudo_fala]) << std::endl;
+                        }
+                    }
+                }
             }
     
 
@@ -48,14 +69,30 @@ int main (int arch, char const *argv [])
 
                 std::cout << linha.substr(exemplo_inp + 1,exemplo_inp2 - exemplo_inp - 1) << std::endl;
                 
-
                 std::getline(std::cin, inp);
 
-                //std::cout<<inp<<std::endl;
-
-                
+                //std::cout<<inp<<std::endl; 
             }
 
-        }
+        if (linha.starts_with("var "))
+            {
+                auto var1 = linha.find("=");
 
+                std::string var = linha.substr(4, var1 - 5);
+                std::string varv = linha.substr(var1 + 2);
+
+                if (varv.starts_with("\"") && varv.ends_with("\""))
+                {
+                    auto ex_varv1 = varv.find("\"");
+                    auto ex_varv2 = varv.find("\"", ex_varv1 + 1);
+
+                    varv = varv.substr(ex_varv1 + 1,ex_varv2 - ex_varv1 - 1);
+                    variaveis[var] = varv;
+                }
+                else
+                {
+                    variaveis[var] = std::stoi(varv);   
+                }
+        }   
+    }   
 }
