@@ -8,11 +8,13 @@ Sintaxe:
 
 Comando fala:
   Usado como um "print" em python, permite colocar palavras, números e caracteres no terminal. Ex:
+   
     fala "Oi"
     Saída: Oi
 
 Comando bota:
   Usado como um "input", permite que o usuário digite no terminal. Ex:
+    
     bota "Oi, qual é o seu nome?: "
     Saída: Oi, qual é o seu nome?: (espaço para digitação)
 
