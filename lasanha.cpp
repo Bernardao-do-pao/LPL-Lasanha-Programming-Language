@@ -3,6 +3,7 @@
 #include <string>
 #include <map>
 #include <variant>
+#include <cctype>
 
 // Para rodar corretamente:
 // 1. Compile (rode no terminal):
@@ -56,6 +57,10 @@ int main (int arch, char const *argv [])
                             std::cout << std::get<std::string>(variaveis[conteudo_fala]) << std::endl;
                         }
                     }
+                    else
+                    {
+                        std::cout << "ERRO: Variável '" << conteudo_fala << "' não declarada." << std::endl;
+                    }
                 }
             }
     
@@ -91,8 +96,23 @@ int main (int arch, char const *argv [])
                 }
                 else
                 {
-                    variaveis[var] = std::stoi(varv);   
+                    try
+                    {
+
+                        std::size_t posicao;
+                        int valor = std::stoi(varv, &posicao);
+
+                        if(posicao != varv.size())
+                        {
+                            throw std::invalid_argument("valor inválido");
+                        }
+                        variaveis[var] = valor;
+                    }
+                    catch(const std::exception& e)
+                    {
+                        std::cout << "ERRO: Valor inválido na declaração da variável '" << var << "'." << std::endl;
+                    }    
                 }
-        }   
-    }   
+            }             
+    }
 }
